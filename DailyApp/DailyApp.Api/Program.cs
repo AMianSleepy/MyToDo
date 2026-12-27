@@ -16,12 +16,12 @@ namespace DailyApp.Api
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(m =>
-            {// ÔÚswaggerÖĞÏÔÊ¾×¢ÊÍ
+            {// åœ¨swaggerä¸­æ˜¾ç¤ºæ³¨é‡Š
                 string path = AppContext.BaseDirectory + "DailyApp.Api.xml";
                 m.IncludeXmlComments(path);
             });
 
-            // ×¢ÈëÊı¾İ¿âÉÏÏÂÎÄ
+            // æ³¨å…¥æ•°æ®åº“ä¸Šä¸‹æ–‡
             builder.Services.AddDbContext<DaliyDbContext>(m => m.UseSqlServer(builder.Configuration.GetConnectionString("ConnStr")));
 
             // AutoMapper

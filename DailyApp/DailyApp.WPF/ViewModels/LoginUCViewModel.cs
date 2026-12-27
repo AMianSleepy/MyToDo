@@ -1,5 +1,6 @@
-﻿using DailyApp.WPF.DTOs;
+using DailyApp.WPF.DTOs;
 using DailyApp.WPF.HttpClients;
+using DailyApp.WPF.Service;
 using Newtonsoft.Json;
 using Prism.Commands;
 using Prism.Events;
@@ -28,15 +29,22 @@ namespace DailyApp.WPF.ViewModels
 
         private readonly IEventAggregator Aggregator;
 
+        private readonly IAppSettingsService AppSettingsService;
+
         /// <summary>
         /// 登录命令
         /// </summary>
         public DelegateCommand LoginCmm { get; set; }
 
         /// <summary>
+        /// 服务器地址配置视图模型
+        /// </summary>
+        public ServerConfigPanelViewModel ServerConfig { get; }
+
+        /// <summary>
         /// 构造函数
         /// </summary>
-        public LoginUCViewModel(HttpRestClient _HttpRestClient, IEventAggregator _Aggregator)
+        public LoginUCViewModel(HttpRestClient _HttpRestClient, IEventAggregator _Aggregator, IAppSettingsService _AppSettingsService)
         {
             // 登录命令
             LoginCmm = new DelegateCommand(Login);
@@ -45,6 +53,8 @@ namespace DailyApp.WPF.ViewModels
             ShowRegInfoCmm = new DelegateCommand(ShowRegInfo);
             // 显示登录内容命令
             ShowLoginInfoCmm = new DelegateCommand(ShowLoginInfo);
+            // 显示服务器设置命令
+            ShowServerSetInfoCmm = new DelegateCommand(ShowServerSetInfo);
             // 注册命令
             RegCmm = new DelegateCommand(Reg);
             // 实例化注册信息
@@ -53,6 +63,13 @@ namespace DailyApp.WPF.ViewModels
             HttpRestClient = _HttpRestClient;
             // 发布订阅
             Aggregator = _Aggregator;
+            // 配置服务
+            AppSettingsService = _AppSettingsService;
+            // 服务器配置子视图模型（复用 MsgEvent Snackbar 提示）
+            ServerConfig = new ServerConfigPanelViewModel(_AppSettingsService, _HttpRestClient, msg =>
+            {
+                Aggregator.GetEvent<MsgEvents.MsgEvent>().Publish(msg);
+            });
         }
 
         /// <summary>
@@ -236,7 +253,10 @@ namespace DailyApp.WPF.ViewModels
 
         public void OnDialogOpened(IDialogParameters parameters)
         {
-            
+            if (!string.IsNullOrWhiteSpace(AppSettingsService.LastLoadWarning))
+            {
+                Aggregator.GetEvent<MsgEvents.MsgEvent>().Publish(AppSettingsService.LastLoadWarning);
+            }
         }
 
         #region 显示内容的索引
@@ -279,6 +299,19 @@ namespace DailyApp.WPF.ViewModels
         private void ShowLoginInfo()
         {
             SelectedIndex = 0;
+        }
+
+        /// <summary>
+        /// 显示服务器设置命令
+        /// </summary>
+        public DelegateCommand ShowServerSetInfoCmm { get; set; }
+        /// <summary>
+        /// 显示服务器设置
+        /// </summary>
+        private void ShowServerSetInfo()
+        {
+            ServerConfig.ReloadCurrentUrl();
+            SelectedIndex = 2;
         }
         #endregion
 

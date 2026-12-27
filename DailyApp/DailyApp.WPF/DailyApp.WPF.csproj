@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -13,7 +13,6 @@
     <None Remove="Images\login.png" />
     <None Remove="Images\wind.png" />
     <None Remove="Images\头像.png" />
-    <None Remove="Images\登录界面.png" />
   </ItemGroup>
 
   <ItemGroup>

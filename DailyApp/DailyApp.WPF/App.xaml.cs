@@ -1,9 +1,9 @@
-﻿using DailyApp.WPF.HttpClients;
+using DailyApp.WPF.HttpClients;
+using DailyApp.WPF.Service;
 using DailyApp.WPF.ViewModels;
 using DailyApp.WPF.ViewModels.Dialogs;
 using DailyApp.WPF.Views;
 using DailyApp.WPF.Views.Dialogs;
-using DryIoc;
 using Prism.DryIoc;
 using Prism.Ioc;
 using Prism.Services.Dialogs;
@@ -37,8 +37,11 @@ namespace DailyApp.WPF
             // 登录
             containerRegistry.RegisterDialog<LoginUC, LoginUCViewModel>();
 
-            // 请求
-            containerRegistry.GetContainer().Register<HttpRestClient>(made: Parameters.Of.Type<string>(serviceKey: "webUrl"));
+            // 本地客户端配置（单例）
+            containerRegistry.RegisterSingleton<IAppSettingsService, AppSettingsService>();
+
+            // 请求（单例）
+            containerRegistry.RegisterSingleton<HttpRestClient>();
 
             // 导航页
             containerRegistry.RegisterForNavigation<HomeUC, HomeUCViewModel>();// 首页
@@ -49,7 +52,7 @@ namespace DailyApp.WPF
             // 设置 - 左侧导航
             containerRegistry.RegisterForNavigation<PersonalUC, PersonalUCViewModel>();// 个性化页面
             containerRegistry.RegisterForNavigation<AboutUsUC>();// 关于我们页面
-            containerRegistry.RegisterForNavigation<SysSetUC>();// 系统设置页面
+            containerRegistry.RegisterForNavigation<SysSetUC, SysSetUCViewModel>();// 系统设置页面
 
             // 添加待办事项
             containerRegistry.RegisterForNavigation<AddWaitUC, AddWaitUCViewModel>();

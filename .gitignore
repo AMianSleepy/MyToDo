@@ -361,3 +361,14 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local app config, secrets, and editors
+client-settings.json
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store

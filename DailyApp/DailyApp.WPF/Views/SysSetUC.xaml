@@ -1,25 +1,133 @@
-﻿<UserControl x:Class="DailyApp.WPF.Views.SysSetUC"
+<UserControl x:Class="DailyApp.WPF.Views.SysSetUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:DailyApp.WPF.Views"
-             mc:Ignorable="d" 
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <TextBlock Margin="16" TextWrapping="Wrap">
-            <Run Text="系统设置" FontSize="20" FontWeight="Bold"/>
-            <LineBreak/>
-            <Run Text="在此配置应用首选项："/>
-            <LineBreak/>
-            <Run Text="• 外观主题与颜色（MaterialDesignInXaml）"/>
-            <LineBreak/>
-            <Run Text="• 启动与导航（Prism 区域导航）"/>
-            <LineBreak/>
-            <Run Text="• 后端 API 基址（RestSharp 调用 ASP.NET Core API）"/>
-            <LineBreak/>
-            <Run Text="• 数据与同步（.NET 8 + EF Core 服务端）"/>
-            <LineBreak/>
-        </TextBlock>
-    </Grid>
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16" MaxWidth="660" HorizontalAlignment="Left">
+            <TextBlock Text="系统设置"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource MaterialDesignBody}"
+                       Margin="0,0,0,12"/>
+
+            <md:Card Padding="20" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <md:PackIcon Kind="Server"
+                                     Width="22"
+                                     Height="22"
+                                     VerticalAlignment="Center"
+                                     Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                     Margin="0,0,8,0"/>
+                        <TextBlock Text="后端 API 服务器"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource MaterialDesignBody}"/>
+                    </StackPanel>
+
+                    <TextBlock TextWrapping="Wrap"
+                               FontSize="13"
+                               Foreground="{DynamicResource MaterialDesignBodyLight}"
+                               Margin="0,0,0,8">
+                        <Run Text="当前生效地址："/>
+                        <Run Text="{Binding ServerConfig.CurrentEffectiveUrl, Mode=OneWay}"
+                             Foreground="{DynamicResource MaterialDesignBody}"
+                             FontWeight="Medium"/>
+                    </TextBlock>
+
+                    <TextBox md:HintAssist.Hint="例如：http://localhost:5000"
+                             md:TextFieldAssist.HasClearButton="True"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Foreground="{DynamicResource MaterialDesignBody}"
+                             IsEnabled="{Binding ServerConfig.IsNotBusy}"
+                             Text="{Binding ServerConfig.ServerUrl, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,4,0,6"/>
+
+                    <TextBlock Text="支持输入 http://host:port、.../api 或 .../api/（仅限 http/https，保存时自动规范化为以 /api/ 结尾并写入配置文件）。"
+                               TextWrapping="Wrap"
+                               FontSize="12"
+                               Foreground="{DynamicResource MaterialDesignBodyLight}"
+                               Margin="0,0,0,14"/>
+
+                    <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="测试连接"
+                                Command="{Binding ServerConfig.TestConnectionCmd}"
+                                IsEnabled="{Binding ServerConfig.IsNotBusy}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Margin="0,0,10,6"/>
+                        <Button Content="保存设置"
+                                Command="{Binding ServerConfig.SaveServerUrlCmd}"
+                                IsEnabled="{Binding ServerConfig.IsNotBusy}"
+                                Margin="0,0,10,6"/>
+                        <Button Content="恢复默认"
+                                Command="{Binding ServerConfig.ResetDefaultUrlCmd}"
+                                IsEnabled="{Binding ServerConfig.IsNotBusy}"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                Margin="0,0,0,6"/>
+                    </WrapPanel>
+
+                    <ProgressBar Height="4"
+                                 IsIndeterminate="True"
+                                 Margin="0,0,0,8"
+                                 Visibility="{Binding ServerConfig.IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
+
+                    <TextBlock Text="{Binding ServerConfig.StatusMessage}"
+                               TextWrapping="Wrap"
+                               FontSize="13"
+                               Margin="0,0,0,12">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#E53935"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ServerConfig.IsSuccessStatus}" Value="True">
+                                        <Setter Property="Foreground" Value="#43A047"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <Border BorderBrush="{DynamicResource MaterialDesignDivider}"
+                            BorderThickness="0,1,0,0"
+                            Padding="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="配置文件路径："
+                                       FontSize="12"
+                                       Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                            <TextBox Text="{Binding ServerConfig.SettingsFilePath, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     Padding="0,2,0,0"
+                                     FontSize="12"
+                                     TextWrapping="Wrap"
+                                     Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </md:Card>
+
+            <TextBlock TextWrapping="Wrap"
+                       FontSize="13"
+                       Foreground="{DynamicResource MaterialDesignBodyLight}">
+                <Run Text="其他说明：" FontWeight="SemiBold" Foreground="{DynamicResource MaterialDesignBody}"/>
+                <LineBreak/>
+                <Run Text="• 外观主题与配色：请在左侧「个性化」页面切换"/>
+                <LineBreak/>
+                <Run Text="• 默认 API 地址：http://localhost:5000/api/"/>
+                <LineBreak/>
+                <Run Text="• 后端服务：ASP.NET Core (.NET 8) + EF Core，健康检查路径 /api/Health"/>
+            </TextBlock>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

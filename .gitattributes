@@ -61,3 +61,15 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Active rules for this repository
+###############################################################################
+*.cs     text diff=csharp
+*.xaml   text
+*.csproj text
+*.slnx   text eol=lf
+*.json   text
+*.png    binary
+*.ico    binary
+*.jpg    binary
